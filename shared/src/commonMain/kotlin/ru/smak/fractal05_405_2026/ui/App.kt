@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -29,36 +30,45 @@ fun App(
     painter: ComposableFractalPainter,
 ) {
     MaterialTheme {
-        Canvas(modifier = Modifier
-            .fillMaxSize()
-            .padding(8.dp)
-            .background(Color.White)
-            .onSizeChanged { viewModel.onCanvasSizeChange(it) }
-            .onPointerEvent(PointerEventType.Press){
-                viewModel.showSelection = true
-                viewModel.addSelectionPoint(it.changes.first().position)
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+                .background(Color.White)
+                .onSizeChanged { viewModel.onCanvasSizeChange(it) }
+        ) {
+            with(painter) {
+                drawScope = this@Canvas
+                paint(viewModel.plane)
             }
-            .onPointerEvent(PointerEventType.Release) {
-                viewModel.showSelection = false
-                viewModel.clearSelection()
-            }
-            .onPointerEvent(PointerEventType.Move){
-                if (viewModel.showSelection) {
+        }
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+                .onPointerEvent(PointerEventType.Press) {
+                    viewModel.showSelection = true
                     viewModel.addSelectionPoint(it.changes.first().position)
                 }
-            }
-        ){
-            painter.drawScope = this
-            with(painter) { paint(viewModel.plane) }
-            if (viewModel.showSelection && viewModel.selectionRect.isDefined){
+                .onPointerEvent(PointerEventType.Release) {
+                    viewModel.showSelection = false
+                    viewModel.clearSelection()
+                }
+                .onPointerEvent(PointerEventType.Move) {
+                    if (viewModel.showSelection) {
+                        viewModel.addSelectionPoint(it.changes.first().position)
+                    }
+                }
+                .clipToBounds()
+        ) {
+            if (viewModel.showSelection && viewModel.selectionRect.isDefined) {
                 this.drawRect(
                     Color.Blue,
                     viewModel.selectionRect.topLeft!!,
                     viewModel.selectionRect.size!!,
-                    0.3f,
+                    0.4f,
                 )
             }
-
         }
     }
 }

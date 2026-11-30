@@ -1,49 +1,42 @@
 package ru.smak.fractal05_405_2026.ui.rendering
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import ru.smak.fractal05_405_2026.application.Converter
-import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
-import ru.smak.fractal05_405_2026.domain.Complex
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.Image
+import org.jetbrains.skia.ImageInfo
+import ru.smak.fractal05_405_2026.domain.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.Plane
-import kotlin.math.cos
-import kotlin.math.sin
 
 class ComposableFractalPainter(
-    private val fractal: AlgebraicFractal,
+    private val renderer: FractalRenderer,
 ) : FractalPainter{
 
     var drawScope: DrawScope? = null
 
     override fun paint(plane: Plane) {
-        drawScope?.let { scope ->
-            val width = scope.size.width
-            val height = scope.size.height
-            for (y in 0..<height.toInt()) {
-                for (x in 0..<width.toInt()) {
-                    val xC = Converter.xScrToCrt(x.toFloat(), plane)
-                    val yC = Converter.yScrToCrt(y.toFloat(), plane)
-                    fractal.isInSet(Complex(xC, yC)).let{
-                        val preColor = 1f - it
-                        if (preColor == 0f) Color.Black
-                        else {
-                            val r = cos(13f * preColor)
-                            val g = sin(7f * preColor) * cos(8 * (1f - preColor))
-                            val b = cos(21f * preColor) * cos(21f * preColor)
-                            Color(r, g, b)
-                        }
-                    }.also { color ->
-                        scope.drawRect(
-                            color,
-                            Offset(x.toFloat(), y.toFloat()),
-                            Size(1f, 1f)
-                        )
-                    }
-                }
-            }
+        val scope = drawScope ?: return
+        if (plane.width <= 0 || plane.height <= 0) return
+
+        val pixels = renderer.render(plane)
+
+        scope.drawImage(pixels.toImageBitmap(plane.width, plane.height))
+    }
+
+    private fun IntArray.toImageBitmap(width: Int, height: Int): ImageBitmap {
+        val bytes = ByteArray(size * 4)
+        for (i in indices) {
+            val c = this[i]
+            bytes[i * 4] = (c and 0xFF).toByte()
+            bytes[i * 4 + 1] = (c shr 8 and 0xFF).toByte()
+            bytes[i * 4 + 2] = (c shr 16 and 0xFF).toByte()
+            bytes[i * 4 + 3] = (c shr 24 and 0xFF).toByte()
+
         }
+        val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
+        return Image.makeRaster(info, bytes, width * 4).toComposeImageBitmap()
     }
 
 }
