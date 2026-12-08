@@ -64,9 +64,14 @@ fun App(
                         viewModel.showSelection -> viewModel.addSelectionPoint(pos)
                     }
                 }
-                .onPointerEvent(PointerEventType.Release) {
-                    viewModel.showSelection = false
-                    viewModel.clearSelection()
+                .onPointerEvent(PointerEventType.Release) { event ->
+                    if (!event.buttons.isSecondaryPressed) {
+                        viewModel.endPan()
+                    }
+                    if (viewModel.showSelection && !event.buttons.isPrimaryPressed) {
+                        viewModel.showSelection = false
+                        viewModel.clearSelection()
+                    }
                 }
                 .clipToBounds()
         ) {
