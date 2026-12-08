@@ -30,6 +30,10 @@ class MainViewModel: ViewModel() {
         panLastPoint = point
     }
 
+    fun endPan() {
+        panLastPoint = null
+    }
+
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
