@@ -50,3 +50,4 @@ object FractalImageSaver {
             if (answer == JOptionPane.YES_OPTION) return file to format
         }
     }
+}
