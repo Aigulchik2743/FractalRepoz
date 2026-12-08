@@ -73,6 +73,9 @@ fun App(
                         viewModel.clearSelection()
                     }
                 }
+                .onPointerEvent(PointerEventType.Exit) {
+                    viewModel.endPan()
+                }
                 .clipToBounds()
         ) {
             if (viewModel.showSelection && viewModel.selectionRect.isDefined) {
