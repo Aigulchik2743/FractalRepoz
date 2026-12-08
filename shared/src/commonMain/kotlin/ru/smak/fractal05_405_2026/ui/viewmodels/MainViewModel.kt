@@ -11,6 +11,7 @@ import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
 import kotlin.collections.copy
+import kotlin.unaryMinus
 
 class MainViewModel: ViewModel() {
     var plane: Plane by mutableStateOf(Plane(
@@ -32,6 +33,24 @@ class MainViewModel: ViewModel() {
 
     fun endPan() {
         panLastPoint = null
+    }
+
+    fun pan(point: Offset) {
+        val last = panLastPoint ?: return
+        val dxScr = point.x - last.x
+        val dyScr = point.y - last.y
+        panLastPoint = point
+
+        // тянем изображение вправо (dxScr > 0) -> окно уезжает влево по x
+        val dxCrt = -(dxScr / plane.xDen)
+        val dyCrt =  (dyScr / plane.yDen)
+
+        plane = plane.copy(
+            xMin = plane.xMin + dxCrt,
+            xMax = plane.xMax + dxCrt,
+            yMin = plane.yMin + dyCrt,
+            yMax = plane.yMax + dyCrt,
+        )
     }
 
     fun onCanvasSizeChange(size: IntSize) {
