@@ -57,14 +57,16 @@ fun App(
                         viewModel.addSelectionPoint(pos)
                     }
                 }
+                .onPointerEvent(PointerEventType.Move) { event ->
+                    val pos = event.changes.first().position
+                    when {
+                        event.buttons.isSecondaryPressed -> viewModel.pan(pos)
+                        viewModel.showSelection -> viewModel.addSelectionPoint(pos)
+                    }
+                }
                 .onPointerEvent(PointerEventType.Release) {
                     viewModel.showSelection = false
                     viewModel.clearSelection()
-                }
-                .onPointerEvent(PointerEventType.Move) {
-                    if (viewModel.showSelection) {
-                        viewModel.addSelectionPoint(it.changes.first().position)
-                    }
                 }
                 .clipToBounds()
         ) {
