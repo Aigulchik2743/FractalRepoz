@@ -25,7 +25,11 @@ class MainViewModel: ViewModel() {
     var selectionRect by mutableStateOf(Rect())
 
     private var panLastPoint: Offset? = null
-    
+
+    fun startPan(point: Offset) {
+        panLastPoint = point
+    }
+
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
