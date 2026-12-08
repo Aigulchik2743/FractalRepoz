@@ -1,9 +1,15 @@
 package ru.smak.fractal05_405_2026
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import ru.smak.fractal05_405_2026.domain.FractalRenderer
+import ru.smak.fractal05_405_2026.domain.Plane
 import java.awt.Component
 import java.io.File
 import javax.swing.JFileChooser
 import javax.swing.JOptionPane
+import javax.swing.SwingUtilities
 import javax.swing.UIManager
 import javax.swing.filechooser.FileNameExtensionFilter
 
@@ -50,4 +56,32 @@ object FractalImageSaver {
             if (answer == JOptionPane.YES_OPTION) return file to format
         }
     }
+    fun saveFractal(
+        parent: Component?,
+        plane: Plane,
+        renderer: FractalRenderer,
+        scope: CoroutineScope,
+    ){
+        val snapshot = plane.copy()
+        if(snapshot.width <= 0 || snapshot.height <= 0) return
+        val (file, format) = askTarget(parent) ?: return
+
+        scope.launch(Dispatchers.Default) {
+            try{
+                val pixels =renderer.render(snapshot)
+                val image =composeImage(pixels, snapshot)
+                writeImage(image, file, format)
+            }catch(e: Exception){
+                SwingUtilities.invokeLater {
+                    JOptionPane.showMessageDialog(
+                        parent,
+                        "Не удалось сохранить файл: \n${e.message}",
+                        "Ошибка",
+                        JOptionPane.ERROR_MESSAGE,
+                    )
+                }
+            }
+        }
+    }
+
 }
