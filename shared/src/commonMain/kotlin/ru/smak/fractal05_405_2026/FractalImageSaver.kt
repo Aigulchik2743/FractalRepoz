@@ -1,5 +1,10 @@
 package ru.smak.fractal05_405_2026
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyShortcut
+import androidx.compose.ui.window.MenuScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,6 +42,7 @@ object FractalImageSaver {
     fun ensureExtension(file: File, format: ImageFormat): File =
         if (file.extension.lowercase() in format.extensions) file
         else File("${file.path}.${format.defaultExtension}")
+
     fun askTarget(parent: Component?): Pair<File, ImageFormat>? {
         runCatching { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()) }
 
@@ -68,22 +74,23 @@ object FractalImageSaver {
             if (answer == JOptionPane.YES_OPTION) return file to format
         }
     }
+
     fun saveFractal(
         parent: Component?,
         plane: Plane,
         renderer: FractalRenderer,
         scope: CoroutineScope,
-    ){
+    ) {
         val snapshot = plane.copy()
-        if(snapshot.width <= 0 || snapshot.height <= 0) return
+        if (snapshot.width <= 0 || snapshot.height <= 0) return
         val (file, format) = askTarget(parent) ?: return
 
         scope.launch(Dispatchers.Default) {
-            try{
-                val pixels =renderer.render(snapshot)
-                val image =composeImage(pixels, snapshot)
+            try {
+                val pixels = renderer.render(snapshot)
+                val image = composeImage(pixels, snapshot)
                 writeImage(image, file, format)
-            }catch(e: Exception){
+            } catch (e: Exception) {
                 SwingUtilities.invokeLater {
                     JOptionPane.showMessageDialog(
                         parent,
@@ -98,27 +105,29 @@ object FractalImageSaver {
 
     private fun writeImage(image: BufferedImage, file: File, format: ImageFormat) {
         when (format) {
-            ImageFormat.PNG -> check(ImageIO.write(image, "png", file)){
+            ImageFormat.PNG -> check(ImageIO.write(image, "png", file)) {
                 "Не найден PNG-кодировщик"
             }
+
             ImageFormat.JPG -> {
                 val writer = ImageIO.getImageWritersByFormatName("jng").next()
-                val param = writer.defaultWriteParam.apply{
+                val param = writer.defaultWriteParam.apply {
                     compressionMode = ImageWriteParam.MODE_EXPLICIT
                     compressionQuality = 0.95f
                 }
-                try{
+                try {
                     ImageIO.createImageOutputStream(file).use { out ->
                         writer.output = out
                         writer.write(null, IIOImage(image, null, null), param)
                     }
-                }finally{
+                } finally {
                     writer.dispose()
                 }
             }
 
         }
     }
+
     private fun composeImage(pixels: IntArray, plane: Plane): BufferedImage {
         val w = plane.width
         val h = plane.height
@@ -190,6 +199,7 @@ object FractalImageSaver {
         g.dispose()
         return result
     }
+
     private fun fmt(v: Double): String {
         val bd = BigDecimal(v).round(MathContext(6)).stripTrailingZeros()
         if (bd.signum() == 0) return "0"
@@ -197,4 +207,20 @@ object FractalImageSaver {
         return if (plain.length > 12) bd.toString() else plain
     }
 }
+
+@Composable
+fun MenuScope.SaveFractalItem(
+    parent: Component?,
+    getPlane: () -> Plane,
+    renderer: FractalRenderer,
+) {
+    val scope = rememberCoroutineScope()
+    Item(
+        "Сохранить как...",
+        shortcut = KeyShortcut(Key.S, ctrl = true),
+        onClick = { FractalImageSaver.saveFractal(parent, getPlane(), renderer, scope) },
+    )
+}
+
+
 
