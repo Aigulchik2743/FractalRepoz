@@ -6,7 +6,11 @@ import kotlinx.coroutines.launch
 import ru.smak.fractal05_405_2026.domain.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.Plane
 import java.awt.Component
+import java.awt.image.BufferedImage
 import java.io.File
+import javax.imageio.IIOImage
+import javax.imageio.ImageIO
+import javax.imageio.ImageWriteParam
 import javax.swing.JFileChooser
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
@@ -79,6 +83,29 @@ object FractalImageSaver {
                         "Ошибка",
                         JOptionPane.ERROR_MESSAGE,
                     )
+                }
+            }
+        }
+    }
+
+    private fun writeImage(image: BufferedImage, file: File, format: ImageFormat) {
+        when (format) {
+            ImageFormat.PNG -> check(ImageIO.write(image, "png", file)){
+                "Не найден PNG-кодировщик"
+            }
+            ImageFormat.JPG -> {
+                val writer = ImageIO.getImageWritersByFormatName("jng").next()
+                val param = writer.defaultWriteParam.apply{
+                    compressionMode = ImageWriteParam.MODE_EXPLICIT
+                    compressionQuality = 0.95f
+                }
+                try{
+                    ImageIO.createImageOutputStream(file).use { out ->
+                        writer.output = out
+                        writer.write(null, IIOImage(image, null, null), param)
+                    }
+                }finally{
+                    writer.dispose()
                 }
             }
         }
