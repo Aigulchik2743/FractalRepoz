@@ -13,6 +13,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,9 +48,14 @@ fun App(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
-                .onPointerEvent(PointerEventType.Press) {
-                    viewModel.showSelection = true
-                    viewModel.addSelectionPoint(it.changes.first().position)
+                .onPointerEvent(PointerEventType.Press) { event ->
+                    val pos = event.changes.first().position
+                    if (event.buttons.isSecondaryPressed) {
+                        viewModel.startPan(pos)
+                    } else if (event.buttons.isPrimaryPressed) {
+                        viewModel.showSelection = true
+                        viewModel.addSelectionPoint(pos)
+                    }
                 }
                 .onPointerEvent(PointerEventType.Release) {
                     viewModel.showSelection = false
