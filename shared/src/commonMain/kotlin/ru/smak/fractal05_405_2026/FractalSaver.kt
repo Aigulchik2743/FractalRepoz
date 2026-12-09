@@ -119,9 +119,26 @@ object FractalImageSaver {
                 }
             }
         }
+    private fun renderPixelsSafely(
+        renderer: FractalRenderer,
+        plane: Plane,
+        nMax: Int?,
+        extraArgs: List<Any?>,
+    ): IntArray {
+        val nonNullExtra = extraArgs.filterNotNull()
+        if (nonNullExtra.isNotEmpty()) {
+            val extendedResult = tryInvokeExtendedRender(renderer, plane, nMax, nonNullExtra)
+            if (extendedResult != null) return extendedResult
+        }
 
-
+        return try {
+            renderer.render(plane, nMax)
+        } catch (_: NoSuchMethodError) {
+            renderer.render(plane)
+        }
     }
+    
+}
 
 
 
