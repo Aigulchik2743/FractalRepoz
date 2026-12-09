@@ -223,17 +223,21 @@ object FractalImageSaver {
         val h = plane.height
 
         val fractal = BufferedImage(w, h, BufferedImage.TYPE_INT_RGB)
-        fractal.setRGB(0, 0, w, h, pixels, 0,w )
-        val fontSize = fractal.height * fractal.width(min(w, h) / 40).coerceIn(12, 26)
+        fractal.setRGB(0, 0, w, h, pixels, 0, w)
+
+        val fontSize = (min(w, h) / 40).coerceIn(12, 26)
         val font = Font(Font.SANS_SERIF, Font.PLAIN, fontSize)
         val ticks = 5
+
         val xs = List(ticks) { plane.xMin + (plane.xMax - plane.xMin) * it / (ticks - 1) }
         val ys = List(ticks) { plane.yMin + (plane.yMax - plane.yMin) * it / (ticks - 1) }
         val xLabels = xs.map(::fmt)
         val yLabels = ys.map(::fmt)
+
         val probe = BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB).createGraphics()
         val fm = probe.getFontMetrics(font)
         probe.dispose()
+
         val pad = fontSize / 2
         val tick = fontSize / 3
         val left = max(
@@ -243,6 +247,7 @@ object FractalImageSaver {
         val right = max(pad, fm.stringWidth(xLabels.last()) / 2 + 4)
         val top = fm.height + pad * 2
         val bottom = tick + fm.height + pad * 2
+
         val result = BufferedImage(left + w + right, top + h + bottom, BufferedImage.TYPE_INT_RGB)
         val g = result.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
@@ -260,6 +265,7 @@ object FractalImageSaver {
             left,
             pad + fm.ascent,
         )
+
         for (i in 0 until ticks) {
             val px = left + (w.toDouble() * i / (ticks - 1)).roundToInt()
             g.drawLine(px, top + h, px, top + h + tick)
@@ -269,6 +275,7 @@ object FractalImageSaver {
                 top + h + tick + fm.ascent + 2,
             )
         }
+
         for (i in 0 until ticks) {
             val py = top + h - (h.toDouble() * i / (ticks - 1)).roundToInt()
             g.drawLine(left - tick, py, left, py)
@@ -282,11 +289,14 @@ object FractalImageSaver {
         g.dispose()
         return result
     }
+
+
+
     private fun fmt(v: Double): String {
-        val bd = BigDecimal(v).round(MathContext(6)).stripTrailingZeros()
-        if (bd.signum() == 0) return "0"
-        val plain = bd.toPlainString()
-        return if (plain.length > 12) bd.toString() else plain
+            val bd = BigDecimal(v).round(MathContext(6)).stripTrailingZeros()
+            if (bd.signum() == 0) return "0"
+            val plain = bd.toPlainString()
+            return if (plain.length > 12) bd.toString() else plain
     }
 }
 
