@@ -1,6 +1,7 @@
 package ru.smak.fractal05_405_2026
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
@@ -21,6 +22,11 @@ fun main() = application {
         val renderer = remember { FractalRenderer(fractal) }
         val painter = remember { ComposableFractalPainter(renderer) }
         val viewModel = remember { MainViewModel() }
+        MenuBar {
+            Menu("Файл") {
+                SaveFractalItem(window, { viewModel.plane }, renderer)
+            }
+        }
         App(viewModel, painter)
     }
 }
