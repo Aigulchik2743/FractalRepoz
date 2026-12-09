@@ -18,6 +18,7 @@ import java.io.File
 import java.lang.reflect.Method
 import java.math.BigDecimal
 import java.math.MathContext
+import java.math.RoundingMode
 import javax.imageio.IIOImage
 import javax.imageio.ImageIO
 import javax.imageio.ImageWriteParam
@@ -277,6 +278,12 @@ object FractalImageSaver {
 
         g.dispose()
         return result
+    }
+    private fun fmt(v: Double): String {
+        val bd = BigDecimal(v).round(MathContext(6)).stripTrailingZeros()
+        if (bd.signum() == 0) return "0"
+        val plain = bd.toPlainString()
+        return if (plain.length > 12) bd.toString() else plain
     }
 
 }
