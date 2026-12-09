@@ -25,6 +25,18 @@ fun main() = application {
         val painter = remember { ComposableFractalPainter(renderer) }
 
         MenuBar {
+            Menu("Файл") {
+                SaveFractalItem(
+                    parent = null,
+                    getPlane = { viewModel.plane },
+                    renderer = renderer,
+                    getNMax = { viewModel.currentNMax },
+                    getIterations = { viewModel.currentNMax },
+                    getColorScheme = { null },
+                    getFractalFunction = { null },
+                )
+            }
+
             Menu("Фрактал") {
                 CheckboxItem(
                     text = "Динамическое число итераций",
@@ -32,6 +44,7 @@ fun main() = application {
                     onCheckedChange = { viewModel.setDynamicIterations(it) },
                 )
             }
+
         }
 
         App(viewModel, painter)
