@@ -24,7 +24,11 @@ fun main() = application {
         val renderer = remember { FractalRenderer(fractal) }
         val painter = remember { ComposableFractalPainter(renderer) }
 
+
         MenuBar {
+            Menu("Файл") {
+                SaveFractalItem(window, { viewModel.plane }, renderer)
+            }
             Menu("Фрактал") {
                 CheckboxItem(
                     text = "Динамическое число итераций",
