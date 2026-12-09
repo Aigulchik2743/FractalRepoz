@@ -137,7 +137,55 @@ object FractalImageSaver {
             renderer.render(plane)
         }
     }
-    
+    private fun tryInvokeExtendedRender(
+        renderer: FractalRenderer,
+        plane: Plane,
+        nMax: Int?,
+        extraArgs: List<Any>,
+    ): IntArray? {
+        val candidates: List<Method> = renderer.javaClass.methods
+            .filter { it.name == "render" && it.returnType == IntArray::class.java }
+            .sortedByDescending { it.parameterCount }
+
+        for (method in candidates) {
+            val params = method.parameterTypes
+            if (params.isEmpty() || !params[0].isAssignableFrom(Plane::class.java)) continue
+
+            val args = Array<Any?>(params.size) { null }
+            args[0] = plane
+
+            var matched = true
+            var extraIdx = 0
+
+            for (i in 1 until params.size) {
+                val targetType = params[i]
+                when {
+                    extraIdx < extraArgs.size && isAssignable(targetType, extraArgs[extraIdx]) -> {
+                        args[i] = extraArgs[extraIdx]
+                        extraIdx++
+                    }
+                    nMax != null && (targetType == Int::class.java || targetType == Int::class.javaObjectType || targetType == Integer::class.java) -> {
+                        args[i] = nMax
+                    }
+                    targetType == Int::class.javaObjectType || targetType == Integer::class.java -> {
+                        args[i] = nMax
+                    }
+                    else -> {
+                        matched = false
+                        break
+                    }
+                }
+            }
+
+            if (matched) {
+                val invoked = runCatching { method.invoke(renderer, *args) }.getOrNull()
+                if (invoked is IntArray) return invoked
+            }
+        }
+        return null
+    }
+
+
 }
 
 
