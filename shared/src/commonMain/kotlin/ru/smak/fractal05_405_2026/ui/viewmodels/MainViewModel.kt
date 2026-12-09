@@ -7,19 +7,38 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
 import ru.smak.fractal05_405_2026.application.Converter
-import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
+import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
-import kotlin.collections.copy
-import kotlin.unaryMinus
 
-class MainViewModel: ViewModel() {
-    var plane: Plane by mutableStateOf(Plane(
-        -2.0,
-        1.0,
-        -1.0,
-        1.0
-    ))
+class MainViewModel(
+    baseNMax: Int = 200,
+) : ViewModel() {
+    var plane: Plane by mutableStateOf(
+        Plane(
+            -2.0,
+            1.0,
+            -1.0,
+            1.0
+        )
+    )
+
+    private val iterationsCalculator = DynamicIterationsCalculator(
+        baseNMax = baseNMax,
+        maxNMax = 4000,
+        initialXLength = 3.0,
+        initialYLength = 2.0,
+    )
+
+    var isDynamicIterationsEnabled by mutableStateOf(true)
+        private set
+
+    val currentNMax: Int
+        get() = if (isDynamicIterationsEnabled) {
+            iterationsCalculator.calculate(plane)
+        } else {
+            iterationsCalculator.baseNMax
+        }
 
     var showSelection by mutableStateOf(false)
 
@@ -51,6 +70,14 @@ class MainViewModel: ViewModel() {
             yMin = plane.yMin + dyCrt,
             yMax = plane.yMax + dyCrt,
         )
+    }
+
+    fun setDynamicIterations(enabled: Boolean) {
+        isDynamicIterationsEnabled = enabled
+    }
+
+    fun toggleDynamicIterations() {
+        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
     }
 
     fun onCanvasSizeChange(size: IntSize) {
