@@ -184,9 +184,18 @@ object FractalImageSaver {
         }
         return null
     }
-
-
-}
+    private fun isAssignable(targetType: Class<*>, value: Any): Boolean {
+        if(targetType.isInstance(value)) return true
+        return when (targetType) {
+            Int::class.java, Int::class.javaObjectType -> value is Int
+            Double::class.java, Double::class.javaObjectType -> value is Double
+            Float::class.java, Float::class.javaObjectType -> value is Float
+            Boolean::class.java, Boolean::class.javaObjectType -> value is Boolean
+            else -> false
+        }
+    }
+    
+    }
 
 
 
