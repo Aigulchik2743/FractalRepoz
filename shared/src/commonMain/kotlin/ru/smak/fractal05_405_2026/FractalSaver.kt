@@ -79,47 +79,50 @@ object FractalImageSaver {
         parent: Component?,
         plane: Plane,
         renderer: FractalRenderer,
-        scope:CoroutineScope,
+        scope: CoroutineScope,
         nMax: Int? = null,
         iterations: Int? = nMax,
-        colorScheme:Any? = null,
+        colorScheme: Any? = null,
         fractalFunction: Any? = null,
         extraRenderArgs: List<Any?> = emptyList(),
         onBeforeRender: ((FractalRenderer) -> Unit)? = null,
-        ){
-            val snapshot = plane.copy()
-            if (snapshot.width <= 0 || snapshot.height <= 0) return
-            val(file, format)=askTarget(parent) ?:return
-            val resolvedIteration = iterations ?: nMax
-            val combinedExtraArgs = buildList {
-                if (colorScheme != null) add(colorScheme)
-                if (fractalFunction != null) add(fractalFunction)
-                addAll(extraRenderArgs)
-            }
+    ) {
+        val snapshot = plane.copy()
+        if (snapshot.width <= 0 || snapshot.height <= 0) return
 
-            scope.launch(Dispatchers.Default) {
-                try{
-                    onBeforeRender?.invoke(renderer)
-                    val pixels = renderPixelsSafely(
-                        renderer = renderer,
-                        plane = snapshot,
-                        nMax = resolvedIterations,
-                        extraArgs = combinedExtraArgs,
-                        )
-                    val image = composeImage(pixels, snapshot)
-                    writeImage(image, file, format)
-                } catch(e: Exception){
-                    SwingUtilities.invokeLater {
-                        JOptionPane.showMessageDialog(
-                            parent,
-                            "Не удалось сохранить файл:\n${e.message}",
-                            "Ошибка",
-                            JOptionPane.ERROR_MESSAGE,
-                        )
-                    }
+        val (file, format) = askTarget(parent) ?: return
+
+        val resolvedIterations = iterations ?: nMax
+        val combinedExtraArgs = buildList {
+            if (colorScheme != null) add(colorScheme)
+            if (fractalFunction != null) add(fractalFunction)
+            addAll(extraRenderArgs)
+        }
+
+        scope.launch(Dispatchers.Default) {
+            try {
+                onBeforeRender?.invoke(renderer)
+                val pixels = renderPixelsSafely(
+                    renderer = renderer,
+                    plane = snapshot,
+                    nMax = resolvedIterations,
+                    extraArgs = combinedExtraArgs,
+                )
+                val image = composeImage(pixels, snapshot)
+                writeImage(image, file, format)
+            } catch (e: Exception) {
+                SwingUtilities.invokeLater {
+                    JOptionPane.showMessageDialog(
+                        parent,
+                        "Не удалось сохранить файл:\n${e.message}",
+                        "Ошибка",
+                        JOptionPane.ERROR_MESSAGE,
+                    )
                 }
             }
         }
+    }
+
     private fun renderPixelsSafely(
         renderer: FractalRenderer,
         plane: Plane,
