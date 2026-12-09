@@ -194,8 +194,28 @@ object FractalImageSaver {
             else -> false
         }
     }
-    
+    private fun writeImage(image: BufferedImage, file: File, format: ImageFormat) {
+        when (format) {
+            ImageFormat.PNG -> check(ImageIO.write(image, "png", file)) { "Не найден PNG-кодировщик" }
+            ImageFormat.JPG -> {
+                val writer =ImageIO.getImageWritersByFormatName("jpg").next()
+                val param = writer.defaultWriteParam.apply {
+                    compressionMode = ImageWriteParam.MODE_EXPLICIT
+                    compressionQuality = 0.95f
+                }
+                try {
+                    ImageIO.createImageOutputStream(file).use { out ->
+                        writer.output = out
+                        writer.write(null, IIOImage(image, null, null), param)
+                    }
+                } finally {
+                    writer.dispose()
+                }
+            }
+        }
     }
+
+}
 
 
 
