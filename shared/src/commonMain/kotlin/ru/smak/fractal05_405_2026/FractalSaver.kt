@@ -285,8 +285,42 @@ object FractalImageSaver {
         val plain = bd.toPlainString()
         return if (plain.length > 12) bd.toString() else plain
     }
-
 }
+
+
+@Composable
+fun MenuScope.SaveFractalItem(
+    parent: Component?,
+    getPlane: () -> Plane,
+    renderer: FractalRenderer,
+    getNMax: () -> Int? = { null },
+    getIterations: () -> Int? = getNMax,
+    getColorScheme: () -> Any? = { null },
+    getFractalFunction: () -> Any? = { null },
+    getExtraRenderArgs: () -> List<Any?> = { emptyList() },
+    onBeforeRender: ((FractalRenderer) -> Unit)? = null,
+) {
+    val scope = rememberCoroutineScope()
+    Item(
+        "Сохранить как...",
+        shortcut = KeyShortcut(Key.S, ctrl = true),
+        onClick = {
+            FractalImageSaver.saveFractal(
+                parent = parent,
+                plane = getPlane(),
+                renderer = renderer,
+                scope = scope,
+                nMax = getNMax(),
+                iterations = getIterations(),
+                colorScheme = getColorScheme(),
+                fractalFunction = getFractalFunction(),
+                extraRenderArgs = getExtraRenderArgs(),
+                onBeforeRender = onBeforeRender,
+            )
+        },
+    )
+}
+
 
 
 
