@@ -1,10 +1,34 @@
 package ru.smak.fractal05_405_2026
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyShortcut
+import androidx.compose.ui.window.MenuScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import ru.smak.fractal05_405_2026.domain.FractalRenderer
+import ru.smak.fractal05_405_2026.domain.Plane
+import java.awt.Color
 import java.awt.Component
+import java.awt.Font
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.io.File
+import java.lang.reflect.Method
+import java.math.BigDecimal
+import java.math.MathContext
+import javax.imageio.IIOImage
+import javax.imageio.ImageIO
+import javax.imageio.ImageWriteParam
 import javax.swing.JFileChooser
 import javax.swing.JOptionPane
+import javax.swing.SwingUtilities
 import javax.swing.UIManager
 import javax.swing.filechooser.FileNameExtensionFilter
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 enum class ImageFormat(
     val description: String,
@@ -50,6 +74,55 @@ object FractalImageSaver {
             if (answer == JOptionPane.YES_OPTION) return file to format
         }
     }
+    fun saveFractal(
+        parent: Component?,
+        plane: Plane,
+        renderer: FractalRenderer,
+        scope:CoroutineScope,
+        nMax: Int? = null,
+        iterations: Int? = nMax,
+        colorScheme:Any? = null,
+        fractalFunction: Any? = null,
+        extraRenderArgs: List<Any?> = emptyList(),
+        onBeforeRender: ((FractalRenderer) -> Unit)? = null,
+        ){
+            val snapshot = plane.copy()
+            if (snapshot.width <= 0 || snapshot.height <= 0) return
+            val(file, format)=askTarget(parent) ?:return
+            val resolvedIteration = iterations ?: nMax
+            val combinedExtraArgs = buildList {
+                if (colorScheme != null) add(colorScheme)
+                if (fractalFunction != null) add(fractalFunction)
+                addAll(extraRenderArgs)
+            }
+
+            scope.launch(Dispatchers.Default) {
+                try{
+                    onBeforeRender?.invoke(renderer)
+                    val pixels = renderPixelsSafely(
+                        renderer = renderer,
+                        plane = snapshot,
+                        nMax = resolvedIterations,
+                        extraArgs = combinedExtraArgs,
+                        )
+                    val image = composeImage(pixels, snapshot)
+                    writeImage(image, file, format)
+                } catch(e: Exception){
+                    SwingUtilities.invokeLater {
+                        JOptionPane.showMessageDialog(
+                            parent,
+                            "Не удалось сохранить файл:\n${e.message}",
+                            "Ошибка",
+                            JOptionPane.ERROR_MESSAGE,
+                        )
+                    }
+                }
+            }
+        }
 
 
     }
+
+
+
+
